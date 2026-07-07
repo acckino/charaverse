@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>せかいのキャラたち 〜 世界中のキャラクターに会いにいく 〜</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fdf6ec;
+    --panel: #fffdf9;
+    --panel-2: #fffaf1;
+    --ink: #46352c;
+    --muted: #9a8878;
+    --soft: #5f4d40;
+    --border: rgba(120,85,55,.14);
+    --coral: #ff7a59;
+    --amber: #f2a83b;
+    --rose: #f2789e;
+    --sky: #5bb8d6;
+    --grad-accent: linear-gradient(115deg, #ff8a5c 0%, #f7b750 100%);
+    --grad-cool: linear-gradient(115deg, #ff9db3 0%, #ffbf6e 100%);
+    --shadow-sm: 0 2px 10px rgba(180,120,80,.14);
+    --shadow-md: 0 12px 30px rgba(180,120,80,.20);
+    --shadow-lg: 0 22px 52px rgba(160,100,70,.28);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    background:
+      radial-gradient(1100px 560px at 85% -12%, rgba(255,180,140,.42), transparent 60%),
+      radial-gradient(920px 480px at -12% 12%, rgba(255,210,150,.40), transparent 58%),
+      radial-gradient(820px 540px at 55% 116%, rgba(255,160,180,.30), transparent 62%),
+      linear-gradient(180deg, #fef3e4 0%, #fdf0e6 55%, #fbefe6 100%);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-size: 16.5px;
+    letter-spacing: .01em;
+  }
+  :focus-visible { outline: 3px solid rgba(242,140,60,.9); outline-offset: 2px; }
+
+  /* ---------- ヘッダー ---------- */
+  header {
+    background: transparent;
+    padding: clamp(26px, 5vw, 44px) clamp(14px, 3vw, 28px) 6px;
+    text-align: center;
+  }
+  header h1 {
+    margin: 0;
+    font-family: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
+    font-weight: 900;
+    font-size: clamp(26px, 4.2vw, 40px);
+    letter-spacing: .12em;
+    line-height: 1.2;
+    background: linear-gradient(115deg, #f0872f 0%, #ef6d5a 48%, #e8618f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 3px 10px rgba(240,135,47,.22));
+  }
+  header .sub {
+    display: block;
+    font-family: "Noto Sans JP", sans-serif;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: .34em;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+
+  /* ---------- モード切りかえタブ ---------- */
+  nav.modes {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 14px 12px 0;
+  }
+  .mode-btn {
+    font-family: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
+    font-weight: 700;
+    font-size: 15.5px;
+    letter-spacing: .04em;
+    padding: 11px 22px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,.72);
+    color: var(--muted);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(6px);
+    transition: transform .15s, box-shadow .15s, color .15s, border-color .15s;
+  }
+  .mode-btn:hover {
+    transform: translateY(-2px);
+    color: var(--ink);
+    border-color: rgba(240,135,47,.4);
+  }
+  .mode-btn.active {
+    background: var(--grad-accent);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 10px 24px rgba(255,138,92,.42);
+  }
+
+  main { max-width: 1080px; margin: 0 auto; padding: 18px clamp(12px, 3vw, 24px) 40px; }
+  section.mode { display: none; }
+  section.mode.visible { display: block; }
+
+  /* ---------- ジャンルのえらびかた ---------- */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 14px 0 20px;
+  }
+  .chip {
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 500;
+    padding: 8px 17px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,.72);
+    color: var(--muted);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform .12s, color .12s, border-color .12s;
+  }
+  .chip:hover { transform: translateY(-1px); color: var(--ink); border-color: rgba(240,135,47,.4); }
+  .chip.active {
+    background: var(--grad-cool);
+    border-color: transparent;
+    color: #7a3b26;
+    font-weight: 700;
+    box-shadow: 0 8px 18px rgba(255,157,179,.45);
+  }
+
+  /* ---------- キャラクターカード ---------- */
+  .big-card {
+    max-width: 520px;
+    margin: 0 auto;
+    background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    text-align: center;
+    animation: rise .4s ease both;
+  }
+  .big-card .imgbox {
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(130% 110% at 50% 0%, #f8f4ea 0%, #e9e3d3 100%);
+    padding: 16px;
+  }
+  .big-card .imgbox img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; }
+  .big-card .imgbox .emoji { font-size: 110px; }
+  .big-card .body { padding: 20px 24px 26px; }
+  .badge {
+    display: inline-block;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 13px;
+    border-radius: 999px;
+    color: #fff;
+    letter-spacing: .06em;
+    margin-bottom: 8px;
+    box-shadow: 0 3px 10px rgba(150,100,70,.28);
+  }
+  .char-name {
+    font-family: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
+    font-weight: 900;
+    font-size: 24px;
+    margin: 6px 0 2px;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .char-sub { color: var(--muted); font-size: 14px; margin-bottom: 10px; }
+  .char-desc { font-size: 15.5px; line-height: 1.95; text-align: left; margin: 10px 0 0; color: var(--soft); }
+  .char-link {
+    display: inline-block;
+    margin-top: 16px;
+    font-size: 14px;
+    color: var(--amber);
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 1.5px solid rgba(242,177,59,.5);
+    padding-bottom: 2px;
+    transition: color .15s, border-color .15s;
+  }
+  .char-link:hover { color: #ffd08a; border-color: #ffd08a; }
+
+  .action-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+  .action-btn {
+    font-family: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 13px 28px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    color: #fff;
+    background: var(--grad-accent);
+    box-shadow: 0 12px 28px rgba(255,138,92,.38);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .action-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(255,138,92,.5); }
+  .action-btn.secondary {
+    background: rgba(255,255,255,.8);
+    color: var(--soft);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+  .action-btn.secondary:hover { border-color: rgba(240,135,47,.45); box-shadow: var(--shadow-md); }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* ---------- ずかんグリッド ---------- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    cursor: pointer;
+    text-align: center;
+    transition: transform .18s, box-shadow .18s, border-color .18s;
+    padding: 0;
+    font-family: inherit;
+    animation: rise .4s ease both;
+  }
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md), 0 0 0 1px rgba(242,177,59,.45);
+    border-color: rgba(242,177,59,.45);
+  }
+  .card .imgbox {
+    height: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(130% 110% at 50% 0%, #f8f4ea 0%, #e9e3d3 100%);
+    padding: 10px;
+  }
+  .card .imgbox img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+  .card .imgbox .emoji { font-size: 64px; }
+  .card .body { padding: 10px 12px 14px; }
+  .card .char-name { font-size: 16.5px; margin: 2px 0; }
+  .card .char-sub { font-size: 12.5px; margin-bottom: 0; }
+  .card .badge { font-size: 11px; padding: 3px 10px; margin-bottom: 4px; }
+
+  /* ---------- おみくじ ---------- */
+  .omikuji-q {
+    text-align: center;
+    font-family: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    margin: 24px 0 18px;
+  }
+  .moods {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .mood-btn {
+    font-family: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    padding: 22px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform .15s, box-shadow .15s, border-color .15s;
+  }
+  .mood-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md), 0 0 0 1px rgba(255,122,89,.5);
+    border-color: rgba(255,122,89,.5);
+  }
+  .mood-btn .m-emoji { display: block; font-size: 34px; margin-bottom: 8px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
+  .fortune-msg {
+    max-width: 520px;
+    margin: 0 auto 16px;
+    background: linear-gradient(115deg, rgba(255,180,140,.28) 0%, rgba(255,200,150,.28) 100%);
+    border: 1px solid rgba(240,150,90,.42);
+    border-radius: 18px;
+    padding: 15px 22px;
+    text-align: center;
+    font-size: 15.5px;
+    line-height: 1.85;
+    color: var(--soft);
+    animation: rise .4s ease both;
+  }
+
+  /* ---------- 読みこみ中・お知らせ ---------- */
+  .loading { text-align: center; padding: 50px 0; color: var(--muted); }
+  .spinner {
+    width: 44px; height: 44px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    border: 5px solid rgba(240,150,90,.22);
+    border-top-color: var(--coral);
+    animation: spin .9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error-box {
+    max-width: 480px;
+    margin: 30px auto;
+    background: rgba(255,122,89,.1);
+    border: 1px solid rgba(255,122,89,.4);
+    border-radius: 18px;
+    padding: 20px 24px;
+    text-align: center;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+  .more-row { text-align: center; margin-top: 24px; }
+
+  /* ---------- くわしく見るまど ---------- */
+  dialog#detail {
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 0;
+    max-width: min(540px, 92vw);
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+    background: var(--panel);
+    color: var(--ink);
+  }
+  dialog#detail::backdrop { background: rgba(70,40,25,.42); backdrop-filter: blur(3px); }
+  dialog#detail .big-card { border: none; box-shadow: none; max-width: none; animation: none; }
+  dialog#detail .close-btn {
+    position: absolute;
+    top: 10px; right: 10px;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,.15);
+    background: rgba(255,255,255,.92);
+    color: #1a2338;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.9;
+    padding: 26px 16px 40px;
+  }
+  footer a { color: var(--amber); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>せかいのキャラたち
+    <span class="sub">世界中のキャラクターに会いにいく</span>
+  </h1>
+</header>
+
+<nav class="modes" aria-label="モードのえらびかた">
+  <button class="mode-btn active" data-mode="today">🌟 今日のキャラクター</button>
+  <button class="mode-btn" data-mode="zukan">📖 ずかん</button>
+  <button class="mode-btn" data-mode="omikuji">🎋 きぶんでおみくじ</button>
+</nav>
+
+<main>
+
+  <!-- ========== 今日のキャラクター ========== -->
+  <section class="mode visible" id="mode-today">
+    <div class="chips" id="today-chips"></div>
+    <div id="today-stage"></div>
+    <div class="action-row">
+      <button class="action-btn" id="today-next">🔄 べつのキャラクターに会う</button>
+    </div>
+  </section>
+
+  <!-- ========== ずかん ========== -->
+  <section class="mode" id="mode-zukan">
+    <div class="chips" id="zukan-chips"></div>
+    <div class="grid" id="zukan-grid"></div>
+    <div id="zukan-loading"></div>
+    <div class="more-row">
+      <button class="action-btn secondary" id="zukan-more">✨ もっと見る</button>
+    </div>
+  </section>
+
+  <!-- ========== きぶんでおみくじ ========== -->
+  <section class="mode" id="mode-omikuji">
+    <div id="omikuji-ask">
+      <p class="omikuji-q">今日は どんな きぶん ですか?</p>
+      <div class="moods" id="mood-buttons"></div>
+    </div>
+    <div id="omikuji-result" style="display:none">
+      <div class="fortune-msg" id="fortune-msg"></div>
+      <div id="omikuji-stage"></div>
+      <div class="action-row">
+        <button class="action-btn" id="omikuji-again">🎋 もういちど ひく</button>
+        <button class="action-btn secondary" id="omikuji-back">きぶんを えらびなおす</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- くわしく見るまど -->
+<dialog id="detail">
+  <button class="close-btn" id="detail-close" aria-label="とじる">✕</button>
+  <div id="detail-body"></div>
+</dialog>
+
+<footer>
+  データのでどころ: <a href="https://pokeapi.co/" target="_blank" rel="noopener">PokeAPI</a> /
+  <a href="https://jikan.moe/" target="_blank" rel="noopener">Jikan API</a> /
+  <a href="https://disneyapi.dev/" target="_blank" rel="noopener">Disney API</a> /
+  <a href="https://ja.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a><br>
+  キャラクターの画像や名前の権利は、それぞれの権利者のみなさまに帰属します。
+</footer>
+
+<script>
+"use strict";
+
+/* =====================================================
+   ジャンルのきほん情報
+===================================================== */
+const GENRES = {
+  pokemon: { label: "ポケモン",       emoji: "⚡", color: "#dfa42f" },
+  anime:   { label: "アニメ・マンガ", emoji: "✨", color: "#5aa7e8" },
+  ghibli:  { label: "ジブリ",         emoji: "🍃", color: "#48a68e" },
+  disney:  { label: "ディズニー",     emoji: "🏰", color: "#9d80e0" },
+  mascot:  { label: "マスコット・ゆるキャラ", emoji: "🧸", color: "#e678aa" },
+  myth:    { label: "神話・でんせつ", emoji: "🐉", color: "#57b273" },
+};
+const GENRE_KEYS = Object.keys(GENRES);
+
+/* =====================================================
+   神話・でんせつの生きものリスト(Wikipedia日本語版の記事名)
+   tags: genki=元気 / hokkori=ほっこり / fushigi=ふしぎ / yuuki=勇気 / yume=夢
+===================================================== */
+const MYTH_LIST = [
+  { t: "ドラゴン",     area: "ヨーロッパの伝説",       tags: ["genki"] },
+  { t: "龍",           area: "中国・東アジアの伝説",   tags: ["genki"] },
+  { t: "フェニックス", area: "エジプト・ギリシャの伝説", tags: ["genki", "sukkiri"] },
+  { t: "鳳凰",         area: "中国の伝説",             tags: ["curious"] },
+  { t: "ユニコーン",   area: "ヨーロッパの伝説",       tags: ["curious"] },
+  { t: "ペガサス",     area: "ギリシャ神話",           tags: ["sukkiri"] },
+  { t: "グリフォン",   area: "ヨーロッパの伝説",       tags: ["genki"] },
+  { t: "ケルベロス",   area: "ギリシャ神話",           tags: ["genki"] },
+  { t: "スフィンクス", area: "エジプト・ギリシャの伝説", tags: ["curious"] },
+  { t: "人魚",         area: "世界各地の伝説",         tags: ["curious"] },
+  { t: "セイレーン",   area: "ギリシャ神話",           tags: ["curious"] },
+  { t: "クラーケン",   area: "北ヨーロッパの伝説",     tags: ["curious"] },
+  { t: "イエティ",     area: "ヒマラヤの伝説",         tags: ["curious"] },
+  { t: "河童",         area: "日本の妖怪",             tags: ["warai"] },
+  { t: "天狗",         area: "日本の伝説",             tags: ["sukkiri"] },
+  { t: "座敷童子",     area: "日本の妖怪",             tags: ["iyashi"] },
+  { t: "九尾の狐",     area: "中国・日本の伝説",       tags: ["curious"] },
+  { t: "麒麟",         area: "中国の伝説",             tags: ["iyashi"] },
+  { t: "ガルーダ",     area: "インドの神話",           tags: ["genki"] },
+  { t: "ゴーレム",     area: "ユダヤの伝承",           tags: ["genki"] },
+  { t: "レプラコーン", area: "アイルランドの妖精",     tags: ["warai"] },
+  { t: "トロール",     area: "北ヨーロッパの伝承",     tags: ["warai"] },
+  { t: "エルフ",       area: "北ヨーロッパの伝承",     tags: ["curious"] },
+  { t: "ドワーフ",     area: "ヨーロッパの伝承",       tags: ["warai"] },
+  { t: "妖精",         area: "ヨーロッパの伝承",       tags: ["iyashi"] },
+  { t: "ケンタウロス", area: "ギリシャ神話",           tags: ["genki"] },
+  { t: "ミノタウロス", area: "ギリシャ神話",           tags: ["genki"] },
+  { t: "サンダーバード (伝説の生物)", area: "北アメリカの伝説", tags: ["genki", "sukkiri"] },
+  { t: "ケツァルコアトル", area: "アステカの神話",     tags: ["curious"] },
+  { t: "獏",           area: "中国・日本の伝説",       tags: ["iyashi"] },
+  { t: "ツチノコ",     area: "日本の伝説",             tags: ["warai", "curious"] },
+  { t: "アマビエ",     area: "日本の伝説",             tags: ["iyashi"] },
+  { t: "吸血鬼",       area: "ヨーロッパの伝説",       tags: ["curious"] },
+  { t: "狼男",         area: "ヨーロッパの伝説",       tags: ["curious"] },
+  { t: "フェンリル",   area: "北欧神話",               tags: ["genki"] },
+  { t: "ネッシー",     area: "スコットランドの伝説",   tags: ["curious"] },
+  { t: "ジャッカロープ", area: "アメリカの伝説",       tags: ["warai"] },
+  { t: "鵺",           area: "日本の妖怪",             tags: ["curious"] },
+];
+
+/* =====================================================
+   ジブリ作品リスト(MyAnimeListの作品番号)
+   キャラクターはJikan APIから作品ごとに取り出します
+===================================================== */
+const GHIBLI_FILMS = [
+  { id: 523,  title: "となりのトトロ" },
+  { id: 199,  title: "千と千尋の神隠し" },
+  { id: 512,  title: "魔女の宅急便" },
+  { id: 513,  title: "天空の城ラピュタ" },
+  { id: 431,  title: "ハウルの動く城" },
+  { id: 164,  title: "もののけ姫" },
+  { id: 572,  title: "風の谷のナウシカ" },
+  { id: 516,  title: "紅の豚" },
+  { id: 585,  title: "耳をすませば" },
+  { id: 2890, title: "崖の上のポニョ" },
+];
+
+/* =====================================================
+   マスコット・ゆるキャラのリスト(Wikipedia日本語版の記事名)
+   神話リストと同じく、1行足せばキャラが増えます
+===================================================== */
+const MASCOT_LIST = [
+  { t: "くまモン",       area: "日本・熊本県",             tags: ["genki"] },
+  { t: "ひこにゃん",     area: "日本・彦根市",             tags: ["iyashi"] },
+  { t: "ふなっしー",     area: "日本・船橋市",             tags: ["genki", "warai"] },
+  { t: "せんとくん",     area: "日本・奈良県",             tags: ["warai"] },
+  { t: "ぐんまちゃん",   area: "日本・群馬県",             tags: ["iyashi"] },
+  { t: "バリィさん",     area: "日本・今治市",             tags: ["iyashi", "warai"] },
+  { t: "しまねっこ",     area: "日本・島根県",             tags: ["iyashi"] },
+  { t: "コバトン",       area: "日本・埼玉県",             tags: ["genki"] },
+  { t: "くいだおれ太郎", area: "日本・大阪",               tags: ["warai"] },
+  { t: "ガチャピン",     area: "日本のテレビ番組",         tags: ["genki"] },
+  { t: "ペコちゃん",     area: "日本・不二家",             tags: ["genki"] },
+  { t: "キョロちゃん",   area: "日本・森永製菓",           tags: ["warai"] },
+  { t: "ハローキティ",   area: "日本・サンリオ",           tags: ["iyashi"] },
+  { t: "マイメロディ",   area: "日本・サンリオ",           tags: ["iyashi"] },
+  { t: "シナモロール",   area: "日本・サンリオ",           tags: ["iyashi"] },
+  { t: "リラックマ",     area: "日本・サンエックス",       tags: ["iyashi"] },
+  { t: "ミッフィー",     area: "オランダ",                 tags: ["iyashi"] },
+  { t: "スヌーピー",     area: "アメリカ",                 tags: ["iyashi", "warai"] },
+  { t: "スマーフ",       area: "ベルギー",                 tags: ["curious"] },
+  { t: "クッキーモンスター", area: "アメリカ・セサミストリート", tags: ["warai"] },
+  { t: "エルモ (セサミストリート)", area: "アメリカ・セサミストリート", tags: ["genki", "warai"] },
+  { t: "ドナルド・マクドナルド", area: "アメリカ",         tags: ["warai"] },
+];
+
+/* =====================================================
+   きぶんおみくじの設定
+===================================================== */
+const MOODS = {
+  genki:   { label: "元気になりたい",         emoji: "⚡" },
+  iyashi:  { label: "癒されたい",             emoji: "🌸" },
+  warai:   { label: "笑いたい",               emoji: "😆" },
+  sukkiri: { label: "すっきりしたい",         emoji: "🌊" },
+  curious: { label: "しらない世界へ",           emoji: "🔭" },
+};
+
+/* きぶんに合うポケモン(タイプや性格から選びました) */
+const MOOD_POKEMON = {
+  genki:   [25, 4, 6, 448, 155, 447, 777, 587],       // 元気+勇気
+  iyashi:  [113, 333, 133, 174, 764, 143, 468, 440],  // 癒し・ほっこり・そばにいてほしい
+  warai:   [54, 79, 39, 202, 108, 129, 122, 446],     // とぼけ顔・ゆかいな面々
+  sukkiri: [7, 134, 131, 144, 471, 226, 278, 393],    // 水・風・氷のさわやか組
+  curious: [151, 92, 200, 425, 570, 196, 385, 201],   // めずらしい・なぞめいた面々
+};
+
+const FORTUNE_MSGS = {
+  genki:   ["今日のあなたには、こんな元気いっぱいのなかまがぴったり!いっしょに笑って、明るい一日を。",
+            "ぱっと心が晴れるような、にぎやかななかまに会えました。元気のおすそわけをどうぞ!",
+            "勇気りんりんのなかまが、あなたの背中をおしてくれます。だいじょうぶ、きっとうまくいく!"],
+  iyashi:  ["今日はよくがんばりましたね。やさしいなかまが、心をふんわりほぐしてくれますよ。",
+            "つかれた心に、そっと寄りそってくれるなかまです。ゆっくり癒されてくださいね。",
+            "ほっとひと息。あたたかい気もちにしてくれるなかまが、そばにいてくれますよ。"],
+  warai:   ["くすっと笑えるなかまがやってきました。笑う門には福来たる、ですよ!",
+            "今日はこの子といっしょに、思いっきり笑っちゃいましょう!"],
+  sukkiri: ["さわやかななかまが、心のもやもやをすーっと流してくれます。",
+            "風が通りぬけるような、すっきりした気分をどうぞ。今日はこの子とリフレッシュ!"],
+  curious: ["めずらしいなかまに出会えました!しらない世界の扉が、少し開いたかもしれません。",
+            "ふむふむ、こんな子もいるんですね。のぞいてみたくなる世界を連れてきてくれました。"],
+};
+
+/* =====================================================
+   べんりな関数
+===================================================== */
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+/* 「Ogino, Akio」→「Akio Ogino」のように、ローマ字名を自然な順序にする */
+const fixRomaji = (s) => (s && s.includes(", ")) ? s.split(", ").reverse().join(" ") : s;
+const trunc = (s, n) => (s && s.length > n) ? s.slice(0, n) + "…" : (s || "");
+
+async function fetchJSON(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("HTTP " + res.status + " : " + url);
+  return res.json();
+}
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[c]);
+}
+
+/* =====================================================
+   キャラクターを取ってくる(ジャンルごと)
+   もどってくる形: { genre, name, sub, desc, img, link, linkLabel }
+===================================================== */
+
+/* ---- ポケモン ---- */
+const POKEMON_MAX = 1025;
+
+async function getPokemonById(id) {
+  const p = await fetchJSON("https://pokeapi.co/api/v2/pokemon/" + id);
+  const s = await fetchJSON("https://pokeapi.co/api/v2/pokemon-species/" + id);
+  const nameEntry = s.names.find((n) => n.language.name === "ja")
+                 || s.names.find((n) => n.language.name === "ja-Hrkt");
+  const genusEntry = s.genera.find((g) => g.language.name === "ja")
+                  || s.genera.find((g) => g.language.name === "ja-Hrkt");
+  const flavors = s.flavor_text_entries.filter((f) => f.language.name === "ja");
+  const desc = flavors.length
+    ? pick(flavors).flavor_text.replace(/[\n\f\r]/g, "")
+    : "せかいじゅうで愛されているポケモンです。";
+  const art = p.sprites.other && p.sprites.other["official-artwork"];
+  return {
+    genre: "pokemon",
+    name: nameEntry ? nameEntry.name : p.name,
+    sub: (genusEntry ? genusEntry.genus : "") + " (ずかん No." + id + ")",
+    desc: desc,
+    img: (art && art.front_default) || p.sprites.front_default,
+    link: null,
+  };
+}
+const getRandomPokemon = () => getPokemonById(1 + Math.floor(Math.random() * POKEMON_MAX));
+
+/* ---- Jikan APIは1秒3回までの決まりがあるので、順番に間をあけて問い合わせる ---- */
+let jikanQueue = Promise.resolve();
+function fetchJikan(url) {
+  const job = jikanQueue.then(async () => {
+    let r;
+    try {
+      r = await fetchJSON(url);
+    } catch (e) {
+      /* 混み合っていることがあるので、少し待ってもう一回だけ */
+      await new Promise((ok) => setTimeout(ok, 1500));
+      r = await fetchJSON(url);
+    }
+    await new Promise((ok) => setTimeout(ok, 450));
+    return r;
+  });
+  jikanQueue = job.catch(() => {});
+  return job;
+}
+
+/* ---- アニメ・マンガ (Jikan) ---- */
+let animeCache = [];
+let animeFilling = null;
+async function fillAnimeCache() {
+  if (animeFilling) return animeFilling; // 同時によばれても、問い合わせは1回だけ
+  animeFilling = (async () => {
+    const page = 1 + Math.floor(Math.random() * 20); // 人気キャラ 上位500人からえらぶ
+    const r = await fetchJikan("https://api.jikan.moe/v4/top/characters?page=" + page);
+  const items = r.data
+    .filter((c) => c.images && c.images.jpg && c.images.jpg.image_url
+                && !c.images.jpg.image_url.includes("questionmark"))
+    .map((c) => ({
+      genre: "anime",
+      name: c.name_kanji || fixRomaji(c.name),
+      sub: c.name_kanji ? fixRomaji(c.name) : "",
+      desc: "世界中のアニメ・マンガファンに愛されているキャラクターです。"
+        + (c.favorites ? " お気に入りに登録している人は、なんと " + c.favorites.toLocaleString() + " 人!" : ""),
+      img: c.images.jpg.image_url,
+      link: c.url,
+      linkLabel: "MyAnimeList で見る(英語)",
+    }));
+    shuffle(items);
+    animeCache.push(...items);
+  })();
+  try { await animeFilling; } finally { animeFilling = null; }
+}
+async function getRandomAnime() {
+  if (animeCache.length === 0) await fillAnimeCache();
+  const c = animeCache.pop();
+  if (!c) throw new Error("アニメのキャラクターが見つかりませんでした");
+  return c;
+}
+
+/* ---- ジブリ (Jikan・作品ごとのキャラクター一覧) ---- */
+const ghibliFilmCache = new Map();   // 作品番号 → キャラクター一覧(の約束)
+const jikanKanjiCache = new Map();   // キャラ番号 → 日本語の名前(の約束)
+
+function getGhibliFilmChars(film) {
+  if (!ghibliFilmCache.has(film.id)) {
+    const p = fetchJikan("https://api.jikan.moe/v4/anime/" + film.id + "/characters")
+      .then((r) => r.data
+        .map((d) => d.character)
+        .filter((c) => c && c.images && c.images.jpg && c.images.jpg.image_url
+                    && !c.images.jpg.image_url.includes("questionmark")))
+      .catch((e) => { ghibliFilmCache.delete(film.id); throw e; });
+    ghibliFilmCache.set(film.id, p);
+  }
+  return ghibliFilmCache.get(film.id);
+}
+
+function getJikanKanjiName(malId) {
+  if (!jikanKanjiCache.has(malId)) {
+    const p = fetchJikan("https://api.jikan.moe/v4/characters/" + malId)
+      .then((r) => r.data.name_kanji || null)
+      .catch(() => { jikanKanjiCache.delete(malId); return null; });
+    jikanKanjiCache.set(malId, p);
+  }
+  return jikanKanjiCache.get(malId);
+}
+
+async function getRandomGhibli() {
+  const film = pick(GHIBLI_FILMS);
+  const chars = await getGhibliFilmChars(film);
+  if (!chars.length) throw new Error("キャラクターが見つかりませんでした: " + film.title);
+  const c = pick(chars);
+  const kanji = await getJikanKanjiName(c.mal_id);
+  return {
+    genre: "ghibli",
+    name: kanji || fixRomaji(c.name),
+    sub: kanji ? fixRomaji(c.name) : "",
+    desc: "スタジオジブリの映画『" + film.title + "』に登場するキャラクターです。",
+    img: c.images.jpg.image_url,
+    link: c.url,
+    linkLabel: "MyAnimeList で見る(英語)",
+  };
+}
+
+/* ---- ディズニー ---- */
+let disneyCache = [];
+let disneyFilling = null;
+async function fillDisneyCache() {
+  if (disneyFilling) return disneyFilling; // 同時によばれても、問い合わせは1回だけ
+  disneyFilling = (async () => {
+  const page = 1 + Math.floor(Math.random() * 140);
+  const r = await fetchJSON("https://api.disneyapi.dev/character?page=" + page + "&pageSize=50");
+  const items = r.data
+    .filter((c) => c.imageUrl && c.name)
+    .map((c) => {
+      const works = [...(c.films || []), ...(c.tvShows || [])].slice(0, 3);
+      return {
+        genre: "disney",
+        name: c.name,
+        sub: "",
+        desc: works.length
+          ? "『" + works.join("』『") + "』などの作品に登場するキャラクターです。"
+          : "ディズニーの作品に登場するキャラクターです。",
+        img: c.imageUrl,
+        link: c.sourceUrl || null,
+        linkLabel: "くわしく見る(英語)",
+      };
+    });
+  shuffle(items);
+  disneyCache.push(...items);
+  })();
+  try { await disneyFilling; } finally { disneyFilling = null; }
+}
+async function getRandomDisney() {
+  if (disneyCache.length === 0) await fillDisneyCache();
+  const c = disneyCache.pop();
+  if (!c) throw new Error("ディズニーのキャラクターが見つかりませんでした");
+  return c;
+}
+
+/* ---- Wikipediaから取ってくるジャンル(神話・マスコット共通) ---- */
+const wikiMemo = new Map();
+const WIKI_FALLBACK_DESC = {
+  myth: "むかしから語りつがれてきた、でんせつの存在です。",
+  mascot: "みんなに愛されているマスコットキャラクターです。",
+};
+async function getWikiCharacter(entry, genre) {
+  const key = genre + ":" + entry.t;
+  if (wikiMemo.has(key)) return wikiMemo.get(key);
+  const d = await fetchJSON("https://ja.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(entry.t));
+  const item = {
+    genre: genre,
+    name: d.title.replace(/\s*[(（].*[)）]\s*$/, ""), // 「エルモ (セサミストリート)」→「エルモ」
+    sub: entry.area,
+    desc: trunc(d.extract, 170) || WIKI_FALLBACK_DESC[genre],
+    img: d.thumbnail ? d.thumbnail.source : null,
+    link: d.content_urls ? d.content_urls.desktop.page : null,
+    linkLabel: "Wikipedia で読む",
+  };
+  wikiMemo.set(key, item);
+  return item;
+}
+const getRandomMyth   = () => getWikiCharacter(pick(MYTH_LIST), "myth");
+const getRandomMascot = () => getWikiCharacter(pick(MASCOT_LIST), "mascot");
+
+/* ---- ジャンルをえらんで1人つれてくる ---- */
+const FETCHERS = {
+  pokemon: getRandomPokemon,
+  anime: getRandomAnime,
+  ghibli: getRandomGhibli,
+  disney: getRandomDisney,
+  mascot: getRandomMascot,
+  myth: getRandomMyth,
+};
+
+async function getRandomChar(genreFilter) {
+  const genre = (genreFilter && genreFilter !== "all") ? genreFilter : pick(GENRE_KEYS);
+  return FETCHERS[genre]();
+}
+
+/* 失敗したら何回かやりなおす */
+async function getRandomCharSafe(genreFilter, tries) {
+  let lastErr;
+  for (let i = 0; i < (tries || 3); i++) {
+    try { return await getRandomChar(genreFilter); } catch (e) { lastErr = e; }
+  }
+  throw lastErr;
+}
+
+/* =====================================================
+   画面に出すぶひん
+===================================================== */
+function charImageHTML(c, boxClass) {
+  const g = GENRES[c.genre];
+  const inner = c.img
+    ? '<img src="' + escapeHTML(c.img) + '" alt="' + escapeHTML(c.name) + '" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;emoji&quot;>' + g.emoji + '</span>\'">'
+    : '<span class="emoji">' + g.emoji + "</span>";
+  return '<div class="' + (boxClass || "imgbox") + '">' + inner + "</div>";
+}
+
+function charBodyHTML(c, withDesc) {
+  const g = GENRES[c.genre];
+  let h = '<div class="body">';
+  h += '<span class="badge" style="background:' + g.color + '">' + g.emoji + " " + g.label + "</span>";
+  h += '<div class="char-name">' + escapeHTML(c.name) + "</div>";
+  if (c.sub) h += '<div class="char-sub">' + escapeHTML(c.sub) + "</div>";
+  if (withDesc && c.desc) h += '<p class="char-desc">' + escapeHTML(c.desc) + "</p>";
+  if (withDesc && c.link) {
+    h += '<a class="char-link" href="' + escapeHTML(c.link) + '" target="_blank" rel="noopener">' +
+         escapeHTML(c.linkLabel || "くわしく見る") + " →</a>";
+  }
+  h += "</div>";
+  return h;
+}
+
+function bigCardHTML(c) {
+  return '<div class="big-card">' + charImageHTML(c) + charBodyHTML(c, true) + "</div>";
+}
+
+const loadingHTML = '<div class="loading"><div class="spinner"></div>キャラクターをよんでいます…</div>';
+const errorHTML = '<div class="error-box">😢 うまくつながりませんでした。<br>電波のごきげんがわるいのかもしれません。<br>少し待ってから、もういちど試してみてください。</div>';
+
+/* =====================================================
+   モードの切りかえ
+===================================================== */
+document.querySelectorAll(".mode-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    document.querySelectorAll("section.mode").forEach((s) => s.classList.remove("visible"));
+    document.getElementById("mode-" + btn.dataset.mode).classList.add("visible");
+    if (btn.dataset.mode === "zukan" && !zukanStarted) loadZukan(true);
+  });
+});
+
+/* ジャンルのチップを作る */
+function buildChips(containerId, onChange) {
+  const box = document.getElementById(containerId);
+  const all = ["all", ...GENRE_KEYS];
+  let current = "all";
+  all.forEach((key) => {
+    const b = document.createElement("button");
+    b.className = "chip" + (key === "all" ? " active" : "");
+    b.textContent = key === "all" ? "🌈 ぜんぶ" : GENRES[key].emoji + " " + GENRES[key].label;
+    b.addEventListener("click", () => {
+      current = key;
+      box.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c === b));
+      onChange(key);
+    });
+    box.appendChild(b);
+  });
+  return () => current;
+}
+
+/* =====================================================
+   1) 今日のキャラクター
+===================================================== */
+const todayStage = document.getElementById("today-stage");
+let todayGenre = "all";
+let todayToken = 0;
+
+async function showToday() {
+  const token = ++todayToken;
+  todayStage.innerHTML = loadingHTML;
+  try {
+    const c = await getRandomCharSafe(todayGenre);
+    if (token !== todayToken) return; // あとから押されたら、そちらを優先
+    todayStage.innerHTML = bigCardHTML(c);
+  } catch (e) {
+    if (token !== todayToken) return;
+    todayStage.innerHTML = errorHTML;
+  }
+}
+buildChips("today-chips", (g) => { todayGenre = g; showToday(); });
+document.getElementById("today-next").addEventListener("click", showToday);
+showToday();
+
+/* =====================================================
+   2) ずかん
+===================================================== */
+const zukanGrid = document.getElementById("zukan-grid");
+const zukanLoading = document.getElementById("zukan-loading");
+let zukanGenre = "all";
+let zukanStarted = false;
+let zukanToken = 0;
+
+function loadZukan(reset) {
+  const token = ++zukanToken; // 新しい読み込みが始まったら、古いぶんは捨てる
+  zukanStarted = true;
+  if (reset) zukanGrid.innerHTML = "";
+  zukanLoading.innerHTML = loadingHTML;
+
+  const jobs = [];
+  if (zukanGenre === "all") {
+    GENRE_KEYS.forEach((g) => { for (let i = 0; i < 2; i++) jobs.push(getRandomChar(g)); });
+  } else {
+    for (let i = 0; i < 12; i++) jobs.push(getRandomChar(zukanGenre));
+  }
+
+  /* 同じ子が2回出ないようにしつつ、届いたキャラから順に表示する */
+  const seen = new Set([...zukanGrid.querySelectorAll(".card")].map((el) => el.dataset.key));
+  let done = 0;
+  jobs.forEach((job) => {
+    job.then((c) => {
+      if (token !== zukanToken) return;
+      const key = c.genre + ":" + c.name;
+      if (seen.has(key)) return;
+      seen.add(key);
+      const card = document.createElement("button");
+      card.className = "card";
+      card.dataset.key = key;
+      card.innerHTML = charImageHTML(c) + charBodyHTML(c, false);
+      card.addEventListener("click", () => openDetail(c));
+      zukanGrid.appendChild(card);
+    }).catch(() => {}).finally(() => {
+      done++;
+      if (done === jobs.length && token === zukanToken) {
+        zukanLoading.innerHTML = zukanGrid.children.length ? "" : errorHTML;
+      }
+    });
+  });
+}
+
+buildChips("zukan-chips", (g) => { zukanGenre = g; loadZukan(true); });
+document.getElementById("zukan-more").addEventListener("click", () => loadZukan(false));
+
+/* くわしく見るまど */
+const detailDialog = document.getElementById("detail");
+function openDetail(c) {
+  document.getElementById("detail-body").innerHTML = bigCardHTML(c);
+  detailDialog.showModal();
+}
+document.getElementById("detail-close").addEventListener("click", () => detailDialog.close());
+detailDialog.addEventListener("click", (e) => {
+  if (e.target === detailDialog) detailDialog.close();
+});
+
+/* =====================================================
+   3) きぶんでおみくじ
+===================================================== */
+const omikujiAsk = document.getElementById("omikuji-ask");
+const omikujiResult = document.getElementById("omikuji-result");
+const omikujiStage = document.getElementById("omikuji-stage");
+const fortuneMsg = document.getElementById("fortune-msg");
+let currentMood = null;
+let omikujiToken = 0;
+
+const moodBox = document.getElementById("mood-buttons");
+Object.entries(MOODS).forEach(([key, m]) => {
+  const b = document.createElement("button");
+  b.className = "mood-btn";
+  b.innerHTML = '<span class="m-emoji">' + m.emoji + "</span>" + m.label;
+  b.addEventListener("click", () => drawOmikuji(key));
+  moodBox.appendChild(b);
+});
+
+async function drawOmikuji(mood) {
+  currentMood = mood;
+  const token = ++omikujiToken;
+  omikujiAsk.style.display = "none";
+  omikujiResult.style.display = "block";
+  fortuneMsg.textContent = MOODS[mood].emoji + " " + pick(FORTUNE_MSGS[mood]);
+  omikujiStage.innerHTML = loadingHTML;
+  try {
+    /* きぶんに合わせて、ポケモン・でんせつの生きもの・マスコットからえらぶ */
+    const sources = [() => getPokemonById(pick(MOOD_POKEMON[mood]))];
+    const myths = MYTH_LIST.filter((m) => m.tags.includes(mood));
+    if (myths.length) sources.push(() => getWikiCharacter(pick(myths), "myth"));
+    const mascots = MASCOT_LIST.filter((m) => m.tags.includes(mood));
+    if (mascots.length) sources.push(() => getWikiCharacter(pick(mascots), "mascot"));
+    const c = await pick(sources)();
+    if (token !== omikujiToken) return;
+    omikujiStage.innerHTML = bigCardHTML(c);
+  } catch (e) {
+    if (token !== omikujiToken) return;
+    omikujiStage.innerHTML = errorHTML;
+  }
+}
+
+document.getElementById("omikuji-again").addEventListener("click", () => {
+  if (currentMood) drawOmikuji(currentMood);
+});
+document.getElementById("omikuji-back").addEventListener("click", () => {
+  omikujiResult.style.display = "none";
+  omikujiAsk.style.display = "block";
+});
+</script>
+</body>
+</html>
